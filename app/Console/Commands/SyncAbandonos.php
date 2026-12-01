@@ -67,7 +67,7 @@ class SyncAbandonos extends Command
             $this->output->progressFinish();
             $this->info('Sincronización completada.');
 
-            //if (count($errors) > 0) $this->info('Abandonos con errores: ' . json_encode($errors));
+            if (count($errors) > 0) $this->info('Abandonos con errores (' . count($errors) . '): ' . json_encode($errors));
 
             return Command::SUCCESS;
         } else {

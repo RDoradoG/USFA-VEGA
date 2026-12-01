@@ -31,7 +31,7 @@ const mainNavItems: NavItem[] = [
         show: true
     },
     {
-        title: 'Abandonos y Desrciones',
+        title: 'Bienestar Estudiantil',
         href: '/dropoffs',
         icon: Blocks,
         show: true

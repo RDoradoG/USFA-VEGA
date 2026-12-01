@@ -13,7 +13,7 @@ class PagoController extends Controller
         'idReserva' => 'required|numeric',
         'monto' => 'required|numeric',
         'numero_factura' => 'required|string',
-        'cuf_id' => 'string',
+        'idPersona' => 'string',
         'monto_total' => 'nullable|numeric'
     ];
 

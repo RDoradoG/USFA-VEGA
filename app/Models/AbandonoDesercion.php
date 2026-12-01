@@ -12,7 +12,8 @@ class AbandonoDesercion extends Model
         'seguimiento_estudiante_id',
         'sede_id',
         'carrera_simbolo_id',
-        'seguimiento_tipo_id'
+        'seguimiento_tipo_id',
+        'portal_link'
     ];
 
     public function seguimientoTipo()

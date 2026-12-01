@@ -27,16 +27,23 @@ const propsDef = defineProps({
   filtros: Object,
   estados: Array,
   usuarios: Array,
-  seguimientoTipos: Array
+  seguimientoTipos: Array,
+  sedes: Array,
+  carreras: Array
 });
 
 // FILTROS
 const search = ref(propsDef.filtros?.search || '');
 const estado = ref(propsDef.filtros?.estado || '');
 const usuario = ref(propsDef.filtros?.usuario || '');
+const sede = ref(propsDef.filtros?.sede || '');
+const carrera = ref(propsDef.filtros?.carrera || '');
 const seguimientoTipo = ref(propsDef.filtros?.seguimientoTipo || '');
 const fechaDesde = ref(propsDef.filtros?.fecha_desde || '');
 const fechaHasta = ref(propsDef.filtros?.fecha_hasta || '');
+
+//const carreras = ref(propsDef.sedes);
+//const sedes = ref(propsDef.carreras);
 
 const dropoffs = ref([]);
 const page = ref(1);
@@ -50,6 +57,8 @@ const getInitialRow = () => getRows(
   search.value,
   estado.value,
   usuario.value,
+  sede.value,
+  carrera.value,
   seguimientoTipo.value,
   fechaDesde.value,
   fechaHasta.value,
@@ -59,7 +68,7 @@ const getInitialRow = () => getRows(
 )
 
 // WATCH (auto búsqueda)
-watch([search, estado, usuario, seguimientoTipo, fechaDesde, fechaHasta], () => getInitialRow());
+watch([search, estado, usuario, sede, carrera, seguimientoTipo, fechaDesde, fechaHasta], () => getInitialRow());
 
 onMounted(() => getInitialRow());
 
@@ -80,6 +89,8 @@ const sort = (column) => {
     search.value,
     estado.value,
     usuario.value,
+    sede.value,
+    carrera.value,
     seguimientoTipo.value,
     fechaDesde.value,
     fechaHasta.value,
@@ -89,10 +100,12 @@ const sort = (column) => {
   )
 }
 
-const getRows = async (search, estado, usuario, seguimientoTipo, fechaDesde, fechaHasta, page, orderBy, orderDirection) => {
+const getRows = async (search, estado, usuario, sede, carrera, seguimientoTipo, fechaDesde, fechaHasta, page, orderBy, orderDirection) => {
   const filter = [
     {key: 'estado', value: estado},
     {key: 'usuario', value: usuario},
+    {key: 'sede', value: sede},
+    {key: 'carrera', value: carrera},
     {key: 'seguimientoTipo', value: seguimientoTipo},
     {key: 'fecha_desde', value: fechaDesde },
     {key: 'fecha_hasta', value: fechaHasta }
@@ -131,7 +144,8 @@ const badgeEstado = (color) => {
     cyan: 'bg-cyan-300 text-cyan-800',
     yellow: 'bg-yellow-300 text-yellow-800',
     orange: 'bg-orange-300 text-orange-800',
-    grey: 'bg-grey-300 text-grey-800',
+    grey: 'bg-gray-300 text-gray-800',
+    slate: 'bg-slate-300 text-slate-800',
   }
   return colorMap[color] || 'bg-gray-100 text-gray-700';
 };
@@ -140,6 +154,8 @@ const clearSearch = () => {
   search.value = '';
   estado.value = '';
   usuario.value = '';
+  sede.value = '';
+  carrera.value = '';
   seguimientoTipo.value = '';
   fechaDesde.value = '';
   fechaHasta.value = '';
@@ -152,7 +168,6 @@ const syncDropoffs = () => {
   .then(response => {
     syncLoading.value = 'complete'
     syncResponse.value = response
-    console.log(response)
   })
   .catch(error => {
     syncLoading.value = 'complete'
@@ -169,11 +184,12 @@ const showSyncResult = (tab) => syncResultShow.value = tab
 
     <!-- HEADER -->
     <div class="flex justify-between items-center">
-      <h1 class="text-2xl font-bold">Abandonos y Deserciones</h1>
+      <h1 class="text-2xl font-bold">Bienestar Estudiantil</h1>
 
       <div>
         <button
           @click="openModal()"
+          type="button"
           class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700"
         >
           ↻ Sincronizar
@@ -207,7 +223,15 @@ const showSyncResult = (tab) => syncResultShow.value = tab
       </div>
 
       <div class="grid grid-cols-5 gap-4">
-        <div></div>
+        <div>
+          <Label>Sede</Label>
+          <Selectlist v-model="sede" :options="sedes" :key="'id'" :value="'nombre'" />
+        </div>
+
+        <div>
+          <Label>Carrera</Label>
+          <Selectlist v-model="carrera" :options="carreras" :key="'id'" :value="'simbolo'" />
+        </div>
 
         <div>
           <Label>Desde</Label>
@@ -219,9 +243,7 @@ const showSyncResult = (tab) => syncResultShow.value = tab
           <Input type="date" v-model="fechaHasta" />
         </div>
 
-        <div></div>
-
-        <button class="bg-gray-600 text-white w-full px-6 py-2 rounded h-10 w-24 mt-[21px] cursor-pointer" @click="clearSearch()">
+        <button type="button" class="bg-gray-600 text-white w-full px-6 py-2 rounded h-10 w-24 mt-[21px] cursor-pointer" @click="clearSearch()">
           Vaciar
         </button>
 
@@ -366,17 +388,17 @@ const showSyncResult = (tab) => syncResultShow.value = tab
       </div>
 
       <div class="flex justify-end gap-2" v-if="syncLoading == 'init'">
-        <button @click="closeModal" class="px-4 py-2 border rounded bg-gray-200 hover:bg-gray-300">
+        <button @click="closeModal" type="button" class="px-4 py-2 border rounded bg-gray-200 hover:bg-gray-300">
           Cancelar
         </button>
 
-        <button @click="syncDropoffs" class="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700">
+        <button type="button" @click="syncDropoffs" class="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700">
           Sincronizar
         </button>
       </div>
 
       <div class="flex justify-end gap-2" v-if="syncLoading == 'complete'">
-        <button @click="closeModal" class="px-4 py-2 border rounded bg-gray-200 hover:bg-gray-300">
+        <button @click="closeModal" type="button" class="px-4 py-2 border rounded bg-gray-200 hover:bg-gray-300">
           OK
         </button>
       </div>

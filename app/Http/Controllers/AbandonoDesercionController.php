@@ -9,24 +9,39 @@ use App\Models\Estudiante;
 use App\Models\SeguimientoDesercion;
 use App\Models\SeguimientoEstudiante;
 
+use Illuminate\Support\Facades\File;
+
 class AbandonoDesercionController extends Controller
 {
 
     private const DROPOUT_ID = 1;
     private const ATTRITION_ID = 2;
     private const STATE_INIT_ID = 1;
+    private const STATE_RECOVERY_ID = 4;
+    private const STATE_COMPLETE_ID = 6;
+    private const STATE_RENEW_ID = 7;
+
+    public const ID_FILE = 'sync/followsIds.txt';
 
     public function sync(array $dropout, array $sedes, array $carreras, array $attritionTypes = [], $type_attrition = false)
     {
         $carrera_id =  $carreras[$dropout['IdCarrera']] ?? null;
         $sede_id =  $sedes[$dropout['IdSede']] ?? null;
+        $portal_link =  $dropout['Link'] ?? null;
         $estudiante = Estudiante::where('id_persona', $dropout['IdPersona'])->first();
         $dropout_type = ($type_attrition) ? self::ATTRITION_ID : self::DROPOUT_ID;
         $message = '';
 
         if (is_null($carrera_id)) $message .= 'La carrera no existe.';
         if (is_null($sede_id)) $message .= 'La Sede no existe.';
-        if (is_null($estudiante)) $message .= 'El estudiante no existe.';
+
+        if (is_null($estudiante)) {
+            $message .= 'El estudiante no existe.';
+        } else {
+            //Write student Id on the file
+            $path = storage_path(self::ID_FILE);
+            File::append($path, $estudiante->id . PHP_EOL);
+        }
 
         if (!is_null($carrera_id) && !is_null($sede_id) && !is_null($estudiante)) {
             $seguimiento_estudiante = SeguimientoEstudiante::where('estudiante_id', $estudiante->id)->first();
@@ -36,9 +51,13 @@ class AbandonoDesercionController extends Controller
                     'estudiante_id' => $estudiante->id,
                     'seguimiento_estado_id' => self::STATE_INIT_ID
                 ]);
+            } else {
+                if ($seguimiento_estudiante->seguimiento_estado_id == self::STATE_COMPLETE_ID) {
+                    $seguimiento_estudiante->update([
+                        'seguimiento_estado_id' => self::STATE_RENEW_ID
+                    ]); 
+                }
             }
-
-            //delete Abandonos/deserciones previos
 
             $abandono_desercion = AbandonoDesercion::where('seguimiento_estudiante_id', $seguimiento_estudiante->id)
                 ->where('sede_id', $sede_id)
@@ -51,8 +70,8 @@ class AbandonoDesercionController extends Controller
                     'seguimiento_estudiante_id' => $seguimiento_estudiante->id,
                     'sede_id' => $sede_id,
                     'carrera_simbolo_id' => $carrera_id,
-                    'seguimiento_tipo_id' => $dropout_type//,
-                    //'seguimiento_estado_id' => self::STATE_INIT_ID,
+                    'seguimiento_tipo_id' => $dropout_type,
+                    'portal_link' => $portal_link
                 ]);
             }
 
@@ -132,5 +151,34 @@ class AbandonoDesercionController extends Controller
             ->where('seguimiento_estudiantes.seguimiento_estado_id', self::STATE_INIT_ID)->delete();
 
         SeguimientoEstudiante::where('seguimiento_estado_id', self::STATE_INIT_ID)->delete();
+    }
+
+    public function putComplete(): int
+    {
+        $ids = $this->readIdsFile();
+        if (empty($ids)) return 0;
+
+        SeguimientoEstudiante::whereNotIn('estudiante_id', $ids)
+            ->where('seguimiento_estado_id', self::STATE_RENEW_ID)
+            ->update([
+                'seguimiento_estado_id' => self::STATE_COMPLETE_ID,
+            ]);
+
+        return SeguimientoEstudiante::whereNotIn('estudiante_id', $ids)
+            ->where('seguimiento_estado_id', self::STATE_RECOVERY_ID)
+            ->update([
+                'seguimiento_estado_id' => self::STATE_COMPLETE_ID,
+            ]);
+    }
+
+    private function readIdsFile()
+    {
+        $path = storage_path(self::ID_FILE);
+
+        $ids = File::exists($path)
+            ? array_filter(array_map('trim', file($path)))
+            : [];
+
+        return array_map('intval', $ids);
     }
 }

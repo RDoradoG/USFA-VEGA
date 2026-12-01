@@ -21,8 +21,10 @@ class EstudiantesSeeders extends Seeder
             ['nombre' => 'Nuevo', 'color' => 'grey', 'orden' => 1],
             ['nombre' => 'Sin contactar', 'color' => 'orange', 'orden' => 2],
             ['nombre' => 'En Proceso', 'color' => 'yellow', 'orden' => 3],
-            ['nombre' => 'Recuperado', 'color' => 'green', 'orden' => 4],
-            ['nombre' => 'Perdido', 'color' => 'red', 'orden' => 5]
+            ['nombre' => 'Recuperado', 'color' => 'emerald', 'orden' => 4],
+            ['nombre' => 'Perdido', 'color' => 'red', 'orden' => 5],
+            ['nombre' => 'Completado', 'color' => 'green', 'orden' => 6],
+            ['nombre' => 'Reactivado', 'color' => 'amber', 'orden' => 7]
         ]);
 
         DB::table('seguimiento_tipos')->insert([
