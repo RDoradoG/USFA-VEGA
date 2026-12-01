@@ -23,6 +23,8 @@ const propsDef = defineProps({
   promociones: Array
 });
 
+const disabledOptionIds = [6] 
+
 const isJefe = user.rol === 'JEFE';
 const isOwner = propsDef.lead?.usuario_id == user.id || propsDef.lead === undefined;
 const alreadyDone = propsDef.lead?.estado_id == 5;
@@ -65,6 +67,11 @@ const form = useForm({
 
   observaciones: propsDef.lead?.observaciones || '',
 });
+
+const estados = propsDef.estados.map(estado => ({
+    ...estado,
+    disabled: disabledOptionIds.includes(estado.id)
+}));
 
 const submit = () => {
     if (!canEdit) return;
@@ -160,6 +167,7 @@ const submit = () => {
           :key="'id'"
           :value="'nombre'"
           :disabled="!canChangeState || alreadyDone"
+          :options-disabled="true"
           :class="{'border-red-500': form.errors.estado_id}" 
         />
         <p v-if="form.errors.estado_id" class="text-red-500 text-sm mt-1">{{ form.errors.estado_id }}</p>

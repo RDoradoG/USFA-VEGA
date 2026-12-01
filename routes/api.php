@@ -21,7 +21,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('promos/{id}/activate', [PromocionController::class, 'activate']);
     Route::put('promos/{id}/inactivate', [PromocionController::class, 'inactivate']);
 
-    Route::post('/dropoffs/sync', [SeguimientoEstudianteController::class, 'syncDropoffs']);
+    Route::post('dropoffs/sync', [SeguimientoEstudianteController::class, 'syncDropoffs']);
 });
 
 Route::middleware('client')->group(function () {

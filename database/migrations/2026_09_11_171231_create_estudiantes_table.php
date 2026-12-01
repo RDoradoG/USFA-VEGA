@@ -54,6 +54,7 @@ return new class extends Migration
             $table->foreignId('estudiante_id')->constrained('estudiantes')->cascadeOnDelete();
             $table->foreignId('usuario_id')->nullable()->constrained('usuarios')->nullOnDelete();
             $table->foreignId('seguimiento_estado_id')->constrained('seguimiento_estados')->cascadeOnDelete();
+            //$table->foreignId('ultimo_estado_id')->constrained('seguimiento_estados')->cascadeOnDelete();
             $table->text('motivo')->nullable();
             $table->timestamp('ultimo_contacto')->nullable();
             $table->text('observaciones')->nullable();
@@ -66,7 +67,7 @@ return new class extends Migration
             $table->foreignId('sede_id')->constrained('sedes')->cascadeOnDelete();
             $table->foreignId('carrera_simbolo_id')->constrained('carrera_simbolos')->cascadeOnDelete();
             $table->foreignId('seguimiento_tipo_id')->constrained('seguimiento_tipos')->cascadeOnDelete();
-            //$table->foreignId('seguimiento_estado_id')->constrained('seguimiento_estados')->cascadeOnDelete();
+            $table->string('portal_link')->nullable();
             $table->timestamps();
         });
 

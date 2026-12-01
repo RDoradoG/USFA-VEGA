@@ -26,8 +26,6 @@ const canEdit = (isJefe || isOwner) && ! alreadyDone;
 
 const recordTitle = (propsDef.seguimiento_estudiante?.seguimiento_tipo?.nombre?.toLowerCase() === 'deserción') ? 'Deserción' : 'Abandono';
 
-console.log(propsDef.seguimiento_estudiante)
-
 </script>
 
 <template>

@@ -243,7 +243,7 @@ class LeadController extends Controller
             'sedes' => Sede::all(),
             'carreras' => Carrera::where('activo', 1)->get(),
             'horarios' => Horario::all(),
-            'estados' => Estado::where('id', '!=', 6)->orderBy('orden')->get(),
+            'estados' => Estado::orderBy('orden')->get(),
             'usuarios' => User::where('activo', 1)->where('rol', '!=', 'SUPERADMIN')->get(),
             'fuentes' => Fuente::all(),
             'codigos_pais' => $this->getListCodes(),

@@ -16,6 +16,8 @@ const propsDef = defineProps({
     usuarios: Array,
 });
 
+const disabledOptionIds = [6, 7] 
+
 const seguimiento = propsDef.seguimiento_estudiante;
 const isJefe = user.rol === 'JEFE';
 const alreadyDone = seguimiento?.seguimiento_estado_id == 5;
@@ -39,6 +41,12 @@ const submit = () => {
 
     form.put(`/dropoffs/${seguimiento.id}`);
 };
+
+const estados = propsDef.estados.map(estado => ({
+    ...estado,
+    disabled: disabledOptionIds.includes(estado.id)
+}));
+
 </script>
 
 <template>
@@ -85,11 +93,11 @@ const submit = () => {
         <div class="bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden">
             <div class="bg-gray-50 px-6 py-4 border-b border-gray-200">
                 <h2 class="text-lg font-semibold text-gray-800">
-                    Abandonos y Deserciones
+                    Bienestar Estudiantil
                 </h2>
 
                 <p class="text-sm text-gray-500 mt-1">
-                    Información y asignación de cada Abandonos y Deserciones
+                    Información y asignación de cada Abandono y Deserción
                 </p>
             </div>
 
@@ -100,10 +108,22 @@ const submit = () => {
                     class="border border-gray-200 rounded-lg p-5">
 
 
-                    <div class="flex items-center justify-between mb-5">
-                        <h3 class="text-sm font-semibold text-gray-700">
-                            Registro #{{ index + 1 }}
-                        </h3>
+                    <div class="mb-5 flex items-center justify-between border-b border-gray-200 pb-3">
+                        <div class="flex items-center gap-2">
+                            <h3 class="text-sm font-semibold text-gray-800">
+                                Registro #{{ index + 1 }}
+                            </h3>
+                        </div>
+
+                        <a
+                            v-if="dropoff.portal_link"
+                            :href="dropoff.portal_link"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="inline-flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700 shadow-sm transition-all duration-200 hover:border-blue-300 hover:bg-blue-600 hover:text-white hover:shadow-md active:scale-95"
+                        >
+                            Portal USFA
+                        </a>
                     </div>
 
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -128,7 +148,7 @@ const submit = () => {
                             </p>
                             <div class="mt-4">
                                 <span class="text-sm font-medium text-gray-800">
-                                    {{ dropoff.carrera?.nombre || '-' }}
+                                    {{ dropoff.carrera_simbolo?.carrera?.nombre || '-' }}
                                 </span>
                             </div>
                         </div>
@@ -246,6 +266,7 @@ const submit = () => {
                                 :value="'nombre'"
                                 :disabled="!canEdit"
                                 :class="{'border-red-500': form.errors.seguimiento_estado_id}"
+                                :options-disabled="true"
                             />
                             <p v-if="form.errors.seguimiento_estado_id" class="text-red-500 text-sm mt-1">
                                 {{ form.errors.seguimiento_estado_id }}
