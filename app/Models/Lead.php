@@ -31,7 +31,8 @@ class Lead extends Model
         'fecha_registro',
         'ultimo_contacto',
         'observaciones',
-        'id_reserva'
+        'id_reserva',
+        'semestre'
     ];
 
     protected $casts = [

@@ -20,7 +20,8 @@ const propsDef = defineProps({
   usuarios: Array,
   fuentes: Array,
   codigos_pais: Array,
-  promociones: Array
+  promociones: Array,
+  semestres: Array
 });
 
 const disabledOptionIds = [6] 
@@ -66,6 +67,7 @@ const form = useForm({
   promocion_id: propsDef.lead?.promocion_id || null,
 
   observaciones: propsDef.lead?.observaciones || '',
+  semestre: propsDef.lead?.semestre || '',
 });
 
 const estados = propsDef.estados.map(estado => ({
@@ -186,6 +188,11 @@ const submit = () => {
     </div>
 
     <div class="grid grid-cols-3 gap-4">
+      <div>
+        <Label>Semestre</Label>
+        <Selectlist v-model="form.semestre" :options="semestres" :key="'id'" :value="'nombre'" :disabled="!canEdit" />
+      </div>
+
       <div>
         <Label>Promoción</Label>
         <Selectlist v-model="form.promocion_id" :options="promociones" :key="'id'" :value="'nombre'" :disabled="!canEdit" />

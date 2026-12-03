@@ -20,7 +20,6 @@ use Illuminate\Support\Facades\Validator;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\DB;
 
 class LeadController extends Controller
 {
@@ -44,6 +43,8 @@ class LeadController extends Controller
 
         'interes_nivel' => 'required|in:Alto,Medio,Bajo',
         'observaciones' => 'nullable|string',
+
+        'semestre' => 'nullable|string',
     ];
 
     private $messages = [
@@ -199,7 +200,8 @@ class LeadController extends Controller
             'usuarios' => User::where('activo', 1)->where('rol', '!=', 'SUPERADMIN')->get(),
             'fuentes' => Fuente::all(),
             'codigos_pais' => $this->getListCodes(),
-            'promociones' => Promocion::all()
+            'promociones' => Promocion::all(),
+            'semestres' => $this->getFutureSemester()
         ]);
     }
 
@@ -248,7 +250,8 @@ class LeadController extends Controller
             'fuentes' => Fuente::all(),
             'codigos_pais' => $this->getListCodes(),
             'promociones' => Promocion::all(),
-            'history_lead' => HistoryLead::where('lead_id', $lead->id)->orderBy('created_at', 'asc')->get()
+            'history_lead' => HistoryLead::where('lead_id', $lead->id)->orderBy('created_at', 'asc')->get(),
+            'semestres' => $this->getFutureSemester($lead->semestre)
         ]);
     }
 
@@ -409,6 +412,7 @@ class LeadController extends Controller
         if ($lead->carrera_simbolo_id != $validated['carrera_simbolo_id']) $mensajes[] = 'la carrera a ' . Carrera::where('id', $validated['carrera_id'])->firstOrFail()->nombre;
         if ($lead->horario_id != $validated['horario_id']) $mensajes[] = 'el horario a ' . Horario::where('id', $validated['horario_id'])->firstOrFail()->nombre;
         if ($lead->ciudad != $validated['ciudad']) $mensajes[] = 'la ciudad a ' . $validated['ciudad'];
+        if ($lead->semestre != $validated['semestre']) $mensajes[] = 'el semestre a ' . $validated['semestre'];
     
         $lead->update($validated);
 
@@ -673,5 +677,61 @@ class LeadController extends Controller
                 'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
             ]
         );
+    }
+
+    private function getFutureSemester($startSemester = null, $number = 3, $sep = '/')
+    {
+        $today = Carbon::now();
+        $currentSemester = $today->month <= 6 ? 1 : 2;
+        $currentYear = $today->year;
+
+        if (is_null($startSemester)) {
+            $semester = $currentSemester;
+            $year = $currentYear;
+        } else {
+            [$semester, $year] = explode($sep, $startSemester);
+        }
+
+        // Semestre límite: 4 semestres después del actual
+        $endYear = $currentYear;
+        $endSemester = $currentSemester;
+
+        for ($i = 0; $i < $number; $i++) {
+            if ($endSemester == 1) {
+                $endSemester = 2;
+            } else {
+                $endSemester = 1;
+                $endYear++;
+            }
+        }
+
+        //verificar el menor 
+        if ($currentYear < $year) {
+            $year = $currentYear;
+            $semester = $currentSemester;
+        } elseif ($currentYear == $year && $semester < $currentSemester) {
+            $semester = $currentSemester;
+        }
+
+        $semesters = [];
+
+        while ($year < $endYear ||
+                ($year == $endYear && $semester <= $endSemester)) {
+
+            $semesterAdd = "{$semester}{$sep}{$year}";
+            $semesters[] = [
+                'id' => $semesterAdd,
+                'nombre' => $semesterAdd
+            ];
+
+            if ($semester == 1) {
+                $semester = 2;
+            } else {
+                $semester = 1;
+                $year++;
+            }
+        }
+
+        return $semesters;
     }
 }

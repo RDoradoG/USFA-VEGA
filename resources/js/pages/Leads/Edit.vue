@@ -16,7 +16,8 @@ const propsDef = defineProps([
   'fuentes',
   'codigos_pais',
   'promociones',
-  'history_lead'
+  'history_lead',
+  'semestres'
 ]);
 
 const isJefe = user.rol === 'JEFE';
@@ -75,7 +76,8 @@ const canEdit = (isJefe || isOwner) && ! alreadyDone;
           :usuarios="usuarios"
           :fuentes="fuentes"
           :codigos_pais="codigos_pais"
-          :promociones="promociones"
+          :promociones="promociones",
+          :semestres="semestres"
         />
 
         <!-- MENSAJE SI NO PUEDE EDITAR -->
