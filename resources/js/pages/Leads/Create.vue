@@ -9,7 +9,8 @@ defineProps([
   'usuarios',
   'fuentes',
   'codigos_pais',
-  'promociones'
+  'promociones',
+  'semestres'
 ]);
 </script>
 

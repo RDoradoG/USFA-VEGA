@@ -13,6 +13,7 @@ const props = defineProps<{
   value?: string
   colors?: boolean
   optionsDisabled?: boolean
+  disabled?: boolean
 }>()
 
 const emits = defineEmits<{
@@ -28,6 +29,7 @@ const key = props.key || 'id'
 const value = props.value || 'value'
 const colors = props.colors || false
 const optionsDisabled = props.optionsDisabled || false
+const disabled = props.disabled || false
 
 const colorMap: Record<string, string> = {
   red: 'bg-red-50 text-red-800',
@@ -52,6 +54,7 @@ const selectColorClass = computed(() => {
   <select
     v-model="modelValue"
     v-if="optionsDisabled"
+    :disabled="disabled"
     :class="cn(
       'file:text-foreground placeholder:text-muted-foreground selection:bg-primary selection:text-primary-foreground dark:bg-input/30 border-input h-9 w-full min-w-0 rounded-md border bg-transparent px-3 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm',
       'focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]',
@@ -80,6 +83,7 @@ const selectColorClass = computed(() => {
   <select
     v-model="modelValue"
     v-if="!optionsDisabled"
+    :disabled="disabled"
     :class="cn(
       'file:text-foreground placeholder:text-muted-foreground selection:bg-primary selection:text-primary-foreground dark:bg-input/30 border-input h-9 w-full min-w-0 rounded-md border bg-transparent px-3 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm',
       'focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]',
