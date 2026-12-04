@@ -13,6 +13,8 @@ class Lead extends Model
 
     protected $table = 'leads';
 
+    public const STATE_REGISTERED_ID = 6;
+
     protected $fillable = [
         'nombre',
         'apellidos',

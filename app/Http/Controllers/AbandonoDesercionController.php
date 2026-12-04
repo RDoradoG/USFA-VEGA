@@ -8,6 +8,7 @@ use App\Models\AbandonoDesercion;
 use App\Models\Estudiante;
 use App\Models\SeguimientoDesercion;
 use App\Models\SeguimientoEstudiante;
+use App\Models\HistoryLead;
 
 use Illuminate\Support\Facades\File;
 
@@ -56,6 +57,13 @@ class AbandonoDesercionController extends Controller
                     $seguimiento_estudiante->update([
                         'seguimiento_estado_id' => self::STATE_RENEW_ID
                     ]); 
+
+                    //Colocar en el history
+                    HistoryLead::create([
+                        'usuario_id' => 1,
+                        'seguimiento_estudiante_id' => $seguimiento_estudiante->id,
+                        'mensaje' => 'Usuario API modificó el estado a reactivado.'
+                    ]);
                 }
             }
 
@@ -158,17 +166,38 @@ class AbandonoDesercionController extends Controller
         $ids = $this->readIdsFile();
         if (empty($ids)) return 0;
 
-        SeguimientoEstudiante::whereNotIn('estudiante_id', $ids)
-            ->where('seguimiento_estado_id', self::STATE_RENEW_ID)
-            ->update([
-                'seguimiento_estado_id' => self::STATE_COMPLETE_ID,
-            ]);
+        $renewIds = $this->setCompleteStatus(self::STATE_RENEW_ID, $ids);
+        $recoveryIds = $this->setCompleteStatus(self::STATE_RECOVERY_ID, $ids);
 
-        return SeguimientoEstudiante::whereNotIn('estudiante_id', $ids)
-            ->where('seguimiento_estado_id', self::STATE_RECOVERY_ID)
-            ->update([
-                'seguimiento_estado_id' => self::STATE_COMPLETE_ID,
+        $this->storeHistoryComplete($renewIds);
+        $this->storeHistoryComplete($recoveryIds);
+
+        return count($recoveryIds);
+    }
+
+    private function setCompleteStatus($status, $ids)
+    {
+        $query = SeguimientoEstudiante::whereNotIn('estudiante_id', $ids)
+                                            ->where('seguimiento_estado_id', $status);
+
+        $ids = $query->pluck('id')->toArray();
+
+        $query->update([
+            'seguimiento_estado_id' => self::STATE_COMPLETE_ID,
+        ]);
+
+        return $ids;
+    }
+
+    private function storeHistoryComplete(array $ids)
+    {
+        foreach ($ids as $id) {
+            HistoryLead::create([
+                'usuario_id' => 1,
+                'seguimiento_estudiante_id' => $id,
+                'mensaje' => 'Usuario API modificó el estado a completado.'
             ]);
+        }
     }
 
     private function readIdsFile()

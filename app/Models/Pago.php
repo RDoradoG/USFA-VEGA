@@ -11,7 +11,7 @@ class Pago extends Model
     protected $fillable = [
         'monto',
         'numero_factura',
-        'cuf_id',
+        'idPersona',
         'lead_id',
     ];
 

@@ -6,6 +6,9 @@ use Illuminate\Database\Eloquent\Model;
 
 class SeguimientoEstudiante extends Model
 {
+    public const STATE_LOST_ID = 5;
+    public const STATE_COMPLETE_ID = 6;
+
     protected $table = 'seguimiento_estudiantes';
 
     protected $fillable = [
