@@ -17,6 +17,7 @@ class PagoController extends Controller
         'monto' => 'required|numeric',
         'numero_factura' => 'required|string',
         'idPersona' => 'nullable|string',
+        'cuf_id' => 'nullable|string',
         'monto_total' => 'nullable|numeric'
     ];
 
@@ -29,6 +30,8 @@ class PagoController extends Controller
     {
         $validated = $request->validate($this->validation, $this->messages);
         $validated['lead_id'] = null;
+
+        $validated['idPersona'] = isset($validated['cuf_id']) ? $validated['cuf_id'] : $validated['idPersona'];
 
         $this->renewStudentFollowUp($validated['idPersona']);
 
