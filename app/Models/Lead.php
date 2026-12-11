@@ -44,7 +44,7 @@ class Lead extends Model
 
     protected $with = ['estado', 'sede', 'carreraSimbolo', 'asesor'];
 
-    protected $appends = ['full_name'];
+    protected $appends = ['full_name', 'carrera_id'];
 
     protected function fullName(): Attribute
     {
@@ -132,5 +132,12 @@ class Lead extends Model
     public function getTieneContactoAttribute()
     {
         return !is_null($this->ultimo_contacto);
+    }
+
+    protected function carreraId(): Attribute
+    {
+        return Attribute::make(
+            get: fn () => $this->carreraSimbolo?->carrera_id
+        );
     }
 }
