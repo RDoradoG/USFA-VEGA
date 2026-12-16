@@ -26,15 +26,39 @@ class PagoController extends Controller
         'numero_factura.required' => 'el número de factura es obligatorio.'
     ];
 
+    private const TIMEZONE = 'America/La_Paz';
+
+    public function sync(array $payment, array $previous_ids_payaments, string $fecha_pago)
+    {
+        $idPersona = isset($payment['cuf_id']) ? $payment['cuf_id'] : $payment['idPersona'];
+        // Verificar que ya existe
+        $pago = Pago::where('monto', $payment['monto'])
+            ->where('numero_factura', $payment['numero_factura'])
+            ->where('idPersona', $idPersona)
+            ->whereNotIn('id', $previous_ids_payaments)
+            ->first();
+
+        if (is_null($pago)) {
+            //guardar y regresar nuevo id
+            $new_pago = $this->processPayment($payment, $fecha_pago);
+            return $new_pago->id;
+        } else {
+            //devlolver id encontrado
+            return $pago->id;
+        }
+    }
+
     public function store(Request $request)
     {
         $validated = $request->validate($this->validation, $this->messages);
-        $validated['lead_id'] = null;
+        $pago = $this->processPayment($validated, now(self::TIMEZONE)->toDateString());
+
+        return response()->json($pago);
+        /*$validated['lead_id'] = null;
 
         $validated['idPersona'] = isset($validated['cuf_id']) ? $validated['cuf_id'] : $validated['idPersona'];
 
         $this->renewStudentFollowUp($validated['idPersona']);
-
 
         if (! empty($validated['idReserva'])) {
             $lead = Lead::where('id_reserva', $validated['idReserva'])->firstOrFail();
@@ -46,7 +70,28 @@ class PagoController extends Controller
 
         $pago = Pago::create($validated);
 
-        return response()->json($pago);
+        return response()->json($pago);*/
+    }
+
+    private function processPayment(array $validated, string $fecha_pago) 
+    {
+        $validated['lead_id'] = null;
+        $validated['fecha_pago'] = $fecha_pago;
+
+        //to delete after changes
+        $validated['idPersona'] = isset($validated['cuf_id']) ? $validated['cuf_id'] : $validated['idPersona'];
+
+        $this->renewStudentFollowUp($validated['idPersona']);
+
+        /*if (! empty($validated['idReserva'])) {
+            $lead = Lead::where('id_reserva', $validated['idReserva'])->firstOrFail();
+            $validated['lead_id'] = $lead->id;
+
+            $this->registerLead($lead, $validated['monto_total'] ?? null);
+        }*/
+
+
+        return Pago::create($validated);
     }
 
     /**
