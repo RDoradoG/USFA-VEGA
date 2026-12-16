@@ -10,28 +10,30 @@ class EcovirService
     private const ABANDONOS_URI = '/api/report/listabandon';
     private const ESTUDIANTES_URI = '/api/report/listoldstudents';
     private const DESERCIONES_URI = '/api/report/listdesert';
+    private const PAYMENTS_URI = '/api/report/listtodaypayments';
 
     public const STEUDENTS_KEY = 'Students';
     public const DROPOUT_KEY = 'Dropouts';
     public const ATTRITION_KEY = 'Attrition';
+    public const PAYMENTS_KEY = 'Payments';
 
     private array $response;
+    private string $queryStrings;
 
     public function sync(string $type)
     {
-        if ($type == self::STEUDENTS_KEY) {
-            $this->getEstudiantes();
-        }
-
-        if ($type == self::DROPOUT_KEY) {
-            $this->getAbandonos();
-        }
-
-        if ($type == self::ATTRITION_KEY) {
-            $this->getDeserciones();
-        }
+        if ($type == self::STEUDENTS_KEY) $this->getEstudiantes();
+        if ($type == self::DROPOUT_KEY) $this->getAbandonos();
+        if ($type == self::ATTRITION_KEY) $this->getDeserciones();
+        if ($type == self::PAYMENTS_KEY) $this->getPayments();
+        
 
         return $this->getResponse();
+    }
+
+    public function setQueryString(array $queryStrings)
+    {
+        $this->queryStrings = http_build_query($queryStrings);
     }
 
     private function setCallConfig() {
@@ -75,6 +77,15 @@ class EcovirService
     private function getDeserciones() {
         try {
             $response = $this->setCallConfig()->get(self::BASE_URL . self::DESERCIONES_URI, []);
+            $this->setResponse(null, true, $response->json());
+        } catch (\Throwable $e) {
+            $this->setResponse($e->getMessage());
+        }
+    }
+
+    private function getPayments() {
+        try {
+            $response = $this->setCallConfig()->get(self::BASE_URL . self::PAYMENTS_URI, $this->queryStrings);
             $this->setResponse(null, true, $response->json());
         } catch (\Throwable $e) {
             $this->setResponse($e->getMessage());

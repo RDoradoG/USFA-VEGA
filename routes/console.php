@@ -10,5 +10,4 @@ use Illuminate\Support\Facades\Schedule;
 
 Schedule::command('leads:update-lead-state')->dailyAt('02:05')->timezone('America/La_Paz')->withoutOverlapping();
 Schedule::command('sync:seguimientos')->dailyAt('03:05')->timezone('America/La_Paz')->withoutOverlapping();
-//Schedule::command('sync:abandonos')->dailyAt('04:05')->timezone('America/La_Paz')->withoutOverlapping();
-//Schedule::command('sync:deserciones')->dailyAt('05:05')->timezone('America/La_Paz')->withoutOverlapping();
+Schedule::command('sync:pagos')->dailyAt('04:05')->timezone('America/La_Paz')->withoutOverlapping();

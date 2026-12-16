@@ -13,6 +13,11 @@ class Pago extends Model
         'numero_factura',
         'idPersona',
         'lead_id',
+        'fecha_pago'
+    ];
+
+    protected $casts = [
+        'fecha_pago' => 'date:d/m/Y'
     ];
 
     public function lead()
