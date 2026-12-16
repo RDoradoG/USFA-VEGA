@@ -203,7 +203,7 @@ const showSyncResult = (tab) => syncResultShow.value = tab
       <div class="grid grid-cols-5 gap-4">
 
         <div>
-          <Input v-model="search" placeholder="Buscar nombre..." class="mt-[21px]"/>
+          <Input v-model="search" placeholder="Buscar nombre..." class="mt-5.25"/>
         </div>
 
         <div>
@@ -243,7 +243,7 @@ const showSyncResult = (tab) => syncResultShow.value = tab
           <Input type="date" v-model="fechaHasta" />
         </div>
 
-        <button type="button" class="bg-gray-600 text-white w-full px-6 py-2 rounded h-10 w-24 mt-[21px] cursor-pointer" @click="clearSearch()">
+        <button type="button" class="bg-gray-600 text-white w-full px-6 py-2 rounded h-10 mt-5.25 cursor-pointer" @click="clearSearch()">
           Vaciar
         </button>
 

@@ -22,6 +22,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('promos/{id}/inactivate', [PromocionController::class, 'inactivate']);
 
     Route::post('dropoffs/sync', [SeguimientoEstudianteController::class, 'syncDropoffs']);
+
+    Route::post('payments/sync', [PagoController::class, 'syncPayments']);
 });
 
 Route::middleware('client')->group(function () {
