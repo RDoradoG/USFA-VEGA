@@ -112,12 +112,13 @@ class PagoController extends Controller
 
         $this->renewStudentFollowUp($validated['idPersona']);
 
-        /*if (! empty($validated['idReserva'])) {
-            $lead = Lead::where('id_reserva', $validated['idReserva'])->firstOrFail();
-            $validated['lead_id'] = $lead->id;
-
-            $this->registerLead($lead, $validated['monto_total'] ?? null);
-        }*/
+        if (! empty($validated['idReserva'])) {
+            $lead = Lead::where('id_reserva', $validated['idReserva'])->first();
+            if (!is_null($lead)) {
+                $validated['lead_id'] = $lead->id;
+                $this->registerLead($lead, $validated['monto_total'] ?? null);
+            }
+        }
 
 
         return Pago::create($validated);
