@@ -14,7 +14,7 @@ const propsDef = defineProps({
   config: Object
 });
 
-const { getAPIs, putAPIs } = useAPIs();
+const { getAPIs, putAPIs, postAPIs } = useAPIs();
 
 const showModal = ref(false);
 const activate = ref(null);
@@ -28,6 +28,11 @@ const orderDirection = ref('asc');
 const promos = ref([]);
 
 const form = useForm({dias_inactivo: propsDef.config?.dias_inactivo || 5})
+
+const showSyncModal = ref(false)
+const fechasSync = ref([{date: ''}])
+const fechasSyncStep = ref('init')
+const syncResponse = ref([]);
 
 const openModal = (promo, active) => {
   promoToChange.value = promo;
@@ -56,7 +61,7 @@ const activeInactive = () => {
     );
   })
   .catch(error => console.error(error))
-};
+}
 
 const getRows = async (search, page, orderBy, orderDirection) => {
 
@@ -92,7 +97,65 @@ const changePage = (page_selected) => {
 }
 
 const submitConfig = () => {
-  form.put(`/config_leads`);
+  form.put(`/config_leads`)
+}
+
+const addFecha = () => {
+  fechasSync.value.push({date: ''})
+}
+
+const removeFecha = (index) => {
+  fechasSync.value.splice(index, 1)
+}
+
+const openSyncModal = () => {
+  fechasSync.value = [{date: ''}]
+  showSyncModal.value = true
+  fechasSyncStep.value = 'init'
+  syncResponse.value = []
+}
+
+const closeSyncModal = () => {
+  showSyncModal.value = false
+  fechasSync.value = [{date: ''}]
+  fechasSyncStep.value = 'init'
+  syncResponse.value = []
+}
+
+const syncPayments = async () => {
+  const fechas = [...new Set(fechasSync.value.filter(date => date.date != ''))]
+
+  if (!fechas.length) {
+    alert('Selecciona al menos una fecha.') ///cambiar a propio alert
+    return
+  }
+
+  try {
+    fechasSyncStep.value = 'sync'
+    executeSyncPayment(fechas, 0)
+
+    //closeSyncModal()
+
+  } catch (error) {
+    console.error(error)
+  }
+}
+
+const executeSyncPayment = (fechas, index) => {
+  postAPIs(`payments/sync`, fechas[index])
+  .then(response => {
+    syncResponse.value.push({response: response, date: fechas[index]})
+    index++
+    if (index >= fechas.length) {
+      console.log(syncResponse.value)
+      fechasSyncStep.value = 'complete'
+      
+      //closeSyncModal()
+    } else {
+      executeSyncPayment(fechas, index)
+    }
+  })
+  .catch(error => console.error(error))
 }
 
 </script>
@@ -117,6 +180,14 @@ const submitConfig = () => {
           </div>
         </div>
       </form>
+
+      <button
+        @click="openSyncModal"
+        class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded flex items-center gap-2"
+      >
+        <span>⟳</span>
+        Sincronizar pagos
+      </button>
     </div>
 
     <div class="flex justify-between">
@@ -241,6 +312,116 @@ const submitConfig = () => {
             INACTIVAR
         </button>
       </div>
+    </Modal>
+
+    <!-- MODAL SINCRONIZAR PAGOS -->
+    <Modal :show="showSyncModal" @close="closeSyncModal">
+
+      <h2 class="text-lg font-bold mb-2">
+        Sincronizar pagos
+      </h2>
+
+      <p class="text-sm text-gray-600 mb-4" v-if="fechasSyncStep == 'sync'">
+        Sincronizando...
+      </p>
+
+      <div class="max-h-90 overflow-auto lex-1 space-y-6 overflow-y-auto p-6" v-if="fechasSyncStep == 'complete'" >
+        <div v-for="syncRes in syncResponse">
+          <div class="mb-2 flex items-center justify-between cursor-pointer">
+            <h3 class="text-sm font-semibold text-gray-700">
+              Resultado sincronización ({{ syncRes.date.date }})
+            </h3>
+
+            <span class="rounded-full px-3 py-1 text-xs font-medium"
+              :class="
+                syncRes.response?.success
+                ? 'bg-green-100 text-green-700'
+                : 'bg-red-100 text-red-700'">
+              {{ syncRes.response?.success ? 'Completado' : 'Error' }}
+            </span>
+          </div>
+
+          <div class="max-h-56 overflow-auto rounded-lg bg-gray-950 p-4 shadow-inner">
+            <pre class="whitespace-pre-wrap font-mono text-xs leading-5 text-green-400">{{ syncRes.response?.output }}</pre>
+          </div>  
+        </div> 
+      </div>
+
+      <div v-if="fechasSyncStep == 'init'">
+        <p class="text-sm text-gray-600 mb-4">
+          Selecciona una o varias fechas para sincronizar los pagos.
+        </p>
+
+        <div class="space-y-3">
+
+          <div
+            v-for="(fecha, index) in fechasSync"
+            :key="index"
+            class="flex items-center gap-2"
+          >
+
+            <div class="flex-1">
+              <Label>Fecha {{ index + 1 }}</Label>
+
+              <input
+                type="date"
+                v-model="fechasSync[index].date"
+                class="w-full border rounded px-3 py-2 mt-1"
+                required
+              />
+            </div>
+
+            <button
+              v-if="fechasSync.length > 1"
+              @click="removeFecha(index)"
+              class="text-red-600 hover:text-red-800 mt-6"
+              type="button"
+            >
+              <component :is="ShieldX" />
+            </button>
+
+          </div>
+
+          <button
+            @click="addFecha"
+            type="button"
+            class="text-blue-600 hover:text-blue-800 text-sm font-semibold"
+          >
+            + Agregar otra fecha
+          </button>
+
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 mt-6" v-if="fechasSyncStep == 'init'">
+
+        <button
+          @click="closeSyncModal"
+          class="px-4 py-2 border rounded"
+        >
+          Cancelar
+        </button>
+
+        <button
+          @click="syncPayments"
+          class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+        >
+          SINCRONIZAR
+        </button>
+
+      </div>
+
+      <div class="flex justify-end gap-2 mt-6" v-if="fechasSyncStep == 'complete'">
+
+        <button
+          @click="closeSyncModal"
+          class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+        >
+          CERRAR
+        </button>
+
+      </div>
+
     </Modal>
 
   </div>

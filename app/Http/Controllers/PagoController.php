@@ -10,6 +10,13 @@ use App\Models\Estudiante;
 use App\Models\SeguimientoEstudiante;
 use App\Models\HistoryLead;
 
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Artisan;
+
+use Illuminate\Support\Facades\Log;
+use Symfony\Component\Console\Output\BufferedOutput;
+use Throwable;
+
 class PagoController extends Controller
 {
     private $validation = [
@@ -27,6 +34,45 @@ class PagoController extends Controller
     ];
 
     private const TIMEZONE = 'America/La_Paz';
+
+    public function syncPayments(Request $request)
+    {
+        set_time_limit(600);
+
+        $user = Auth::user();
+        if (!in_array($user->rol, ['JEFE', 'SUPERADMIN'])) abort(403);
+
+        $validated = $request->validate(['date' => 'required|date']);
+
+        try {
+            return response()->json($this->executePaymentsSync($validated['date']));
+        } catch (Throwable $e) {
+            Log::error('Error ejecutando sync:pagos', [
+                'message' => $e->getMessage(),
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Error ejecutando la sincronización.',
+                'error' => $e->getMessage(),
+            ], 500);
+        }
+    }
+
+    private function executePaymentsSync(string $date)
+    {
+        $output = new BufferedOutput();
+
+        $exitCode = Artisan::call('sync:pagos ' . $date, [], $output);
+
+        return [
+            'success' => $exitCode === 0,
+            'exit_code' => $exitCode,
+            'output' => $output->fetch(),
+        ];
+    }
 
     public function sync(array $payment, array $previous_ids_payaments, string $fecha_pago)
     {
@@ -54,23 +100,6 @@ class PagoController extends Controller
         $pago = $this->processPayment($validated, now(self::TIMEZONE)->toDateString());
 
         return response()->json($pago);
-        /*$validated['lead_id'] = null;
-
-        $validated['idPersona'] = isset($validated['cuf_id']) ? $validated['cuf_id'] : $validated['idPersona'];
-
-        $this->renewStudentFollowUp($validated['idPersona']);
-
-        if (! empty($validated['idReserva'])) {
-            $lead = Lead::where('id_reserva', $validated['idReserva'])->firstOrFail();
-            $validated['lead_id'] = $lead->id;
-
-            $this->registerLead($lead, $validated['monto_total'] ?? null);
-        }
-
-
-        $pago = Pago::create($validated);
-
-        return response()->json($pago);*/
     }
 
     private function processPayment(array $validated, string $fecha_pago) 
